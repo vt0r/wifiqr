@@ -1,26 +1,15 @@
 package main
 
 import (
-	"crypto/sha256"
+	"bytes"
+	"image/color"
+	"image/png"
 	"math/rand"
-	"strconv"
 	"testing"
 
+	qr "github.com/piglig/go-qr/v2"
 	"github.com/reugn/wifiqr"
 )
-
-func byteString(b [32]byte) string {
-	s := "[32]byte{ "
-	l := len(b) - 1
-	for i, x := range b {
-		s += strconv.Itoa(int(x))
-		if i != l {
-			s += ", "
-		}
-	}
-
-	return s + " }"
-}
 
 //nolint:gosec
 func Test_generateCode(t *testing.T) {
@@ -41,7 +30,7 @@ func Test_generateCode(t *testing.T) {
 	tests := []struct {
 		name    string
 		args    args
-		want    [32]byte
+		want    string
 		wantErr bool
 	}{
 		{
@@ -52,8 +41,7 @@ func Test_generateCode(t *testing.T) {
 				encoding: wifiqr.WPA2,
 				hidden:   false,
 			},
-			want: [32]byte{117, 113, 240, 31, 70, 131, 178, 237, 61, 56, 190, 135, 145, 86, 173, 81,
-				244, 78, 103, 173, 103, 188, 82, 70, 79, 180, 149, 217, 5, 113, 227, 25},
+			want:    "WIFI:S:testssid;T:WPA2;P:testkeytestkey;H:false;",
 			wantErr: false,
 		},
 		{
@@ -69,28 +57,50 @@ func Test_generateCode(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := generateCode(tt.args.ssid, tt.args.key, tt.args.encoding, tt.args.hidden)
+			got, err := generateCode(wifiqr.NewConfig(tt.args.ssid, tt.args.key, tt.args.encoding, tt.args.hidden))
 			if (err != nil) != tt.wantErr {
 				t.Errorf("generateCode() error = %v, wantErr %v", err, tt.wantErr)
 				return
 			}
 
 			if !tt.wantErr {
-				if data, err := got.PNG(512); err != nil {
-					t.Errorf("generateCode() error generating png: %v", err)
-				} else {
-					hash := sha256.Sum256(data)
-					if tt.want != hash {
-						t.Errorf("generateCode() png data does not match wanted hash, got: %v, want %v",
-							byteString(hash), byteString(tt.want))
-					}
+				if text := decodePNG(t, got, 512, nil); text != tt.want {
+					t.Errorf("generateCode() decoded text = %q, want %q", text, tt.want)
 				}
 			}
 		})
 	}
 }
 
+// decodePNG renders the code with writePNG, checks that the image is size
+// pixels wide and high, and returns the decoded text.
+func decodePNG(t *testing.T, code *qr.Code, size int, opts []qr.RenderOption) string {
+	t.Helper()
+
+	var buf bytes.Buffer
+	if err := writePNG(&buf, code, size, opts, color.White); err != nil {
+		t.Fatalf("writePNG() error = %v", err)
+	}
+
+	img, err := png.Decode(&buf)
+	if err != nil {
+		t.Fatalf("png.Decode() error = %v", err)
+	}
+	if b := img.Bounds(); b.Dx() != size || b.Dy() != size {
+		t.Fatalf("image size = %dx%d, want %dx%d", b.Dx(), b.Dy(), size, size)
+	}
+
+	res, err := qr.Decode(img)
+	if err != nil {
+		t.Fatalf("qr.Decode() error = %v", err)
+	}
+
+	return res.Text
+}
+
 func Test_validateAndGetFileName(t *testing.T) {
+	const want = "imagefilename.png"
+
 	type args struct {
 		filename string
 	}
@@ -104,14 +114,21 @@ func Test_validateAndGetFileName(t *testing.T) {
 			args: args{
 				filename: "imagefilename",
 			},
-			want: "imagefilename.png",
+			want: want,
+		},
+		{
+			name: "with svg suffix",
+			args: args{
+				filename: "imagefilename.svg",
+			},
+			want: "imagefilename.svg",
 		},
 		{
 			name: "with png suffix",
 			args: args{
-				filename: "imagefilename.png",
+				filename: want,
 			},
-			want: "imagefilename.png",
+			want: want,
 		},
 	}
 	for _, tt := range tests {

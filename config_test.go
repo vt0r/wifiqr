@@ -15,35 +15,43 @@ func TestNewEncryptionProtocol(t *testing.T) {
 		wantErr bool
 	}{
 		{
-			name: "WPA",
+			name: wpaStr,
 			args: args{
-				t: "WPA",
+				t: wpaStr,
 			},
 			want:    WPA,
 			wantErr: false,
 		},
 		{
-			name: "WPA2",
+			name: wpa2Str,
 			args: args{
-				t: "WPA2",
+				t: wpa2Str,
 			},
 			want:    WPA2,
 			wantErr: false,
 		},
 		{
-			name: "WEP",
+			name: wepStr,
 			args: args{
-				t: "WEP",
+				t: wepStr,
 			},
 			want:    WEP,
 			wantErr: false,
 		},
 		{
-			name: "NONE",
+			name: noneStr,
 			args: args{
-				t: "NONE",
+				t: noneStr,
 			},
 			want:    NONE,
+			wantErr: false,
+		},
+		{
+			name: "WPA3",
+			args: args{
+				t: "wpa3",
+			},
+			want:    WPA3,
 			wantErr: false,
 		},
 		{
@@ -76,27 +84,32 @@ func TestEncryptionProtocol_String(t *testing.T) {
 		want string
 	}{
 		{
-			name: "WPA",
+			name: wpaStr,
 			ep:   WPA,
 			want: "WPA",
 		},
 		{
-			name: "WPA2",
+			name: wpa2Str,
 			ep:   WPA2,
 			want: "WPA2",
 		},
 		{
-			name: "WEP",
+			name: wepStr,
 			ep:   WEP,
 			want: "WEP",
 		},
 		{
-			name: "NONE",
+			name: noneStr,
 			ep:   NONE,
 			want: "NONE",
 		},
 		{
-			name: "NONE",
+			name: wpa3Str,
+			ep:   WPA3,
+			want: "WPA3",
+		},
+		{
+			name: noneStr,
 			ep:   99,
 			want: "",
 		},
@@ -117,27 +130,27 @@ func TestEncryptionProtocol_Code(t *testing.T) {
 		want string
 	}{
 		{
-			name: "WPA",
+			name: wpaStr,
 			ep:   WPA,
 			want: "WPA",
 		},
 		{
-			name: "WPA2",
+			name: wpa2Str,
 			ep:   WPA2,
 			want: "WPA2",
 		},
 		{
-			name: "WEP",
+			name: wepStr,
 			ep:   WEP,
 			want: "WEP",
 		},
 		{
-			name: "NONE",
+			name: noneStr,
 			ep:   NONE,
 			want: "nopass",
 		},
 		{
-			name: "NONE",
+			name: noneStr,
 			ep:   99,
 			want: "",
 		}}
