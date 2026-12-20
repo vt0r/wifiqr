@@ -101,8 +101,12 @@ refuse to fall back to WPA2. Do not use `--wpa3-only` for a WPA2 network.
 
 > [!NOTE]
 > The WPA3 format uses percent-encoding (for example `%3B` for `;`) for special
-> characters, not backslash escapes. Older scanners can misread a password or SSID
-> that contains `;`, `%`, `\`, or non-ASCII characters.
+> characters, not backslash escapes. Some scanners can misread a password or SSID
+> that contains `;`, `%`, `\`, or control characters.
+>
+> The specification also requires percent-encoding for non-ASCII characters, such as
+> emoji and accented letters. wifiqr writes them as raw UTF-8 instead, because some
+> scanners do not decode percent-encoding and then look for the wrong network name.
 
 ## Styles
 

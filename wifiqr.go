@@ -1,8 +1,11 @@
 package wifiqr
 
 import (
+	"fmt"
 	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	qr "github.com/piglig/go-qr/v2"
 )
@@ -56,22 +59,29 @@ func buildSchema(config *Config) string {
 }
 
 // percentEncode encodes a value for the WIFI URI defined in section 8.1 of the
-// WPA3 Specification. Octets outside the "printable" set (%x20-3a / %x3c-7e)
-// are percent-encoded. The semicolon is outside that set. The percent sign is
-// also encoded, so that a parser does not decode a literal "%41" as "A".
+// WPA3 Specification. It encodes semicolons, control characters and octets that
+// are not valid UTF-8. The percent sign is also encoded, so that a parser does
+// not decode a literal "%41" as "A".
+//
+// The specification also requires percent-encoding for all other non-ASCII
+// characters. This function deliberately keeps them as raw UTF-8, because some
+// scanners do not decode percent-encoding and then look for the wrong SSID.
+// Scanners that do decode it are expected to leave raw UTF-8 unchanged.
 func percentEncode(s string) string {
-	const hex = "0123456789ABCDEF"
-
 	var b strings.Builder
-	for i := 0; i < len(s); i++ {
-		c := s[i]
-		if c < 0x20 || c > 0x7e || c == ';' || c == '%' {
-			b.WriteByte('%')
-			b.WriteByte(hex[c>>4])
-			b.WriteByte(hex[c&0x0f])
+	for i := 0; i < len(s); {
+		r, size := utf8.DecodeRuneInString(s[i:])
+		char := s[i : i+size]
+		i += size
+
+		invalid := r == utf8.RuneError && size == 1
+		if invalid || unicode.IsControl(r) || r == ';' || r == '%' {
+			for _, c := range []byte(char) {
+				fmt.Fprintf(&b, "%%%02X", c)
+			}
 			continue
 		}
-		b.WriteByte(c)
+		b.WriteString(char)
 	}
 
 	return b.String()

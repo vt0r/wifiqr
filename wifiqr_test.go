@@ -21,6 +21,7 @@ func TestCode(t *testing.T) {
 		{name: wpa2Str, config: NewConfig(testSSID, "1234", WPA2, false)},
 		{name: "open, hidden", config: NewConfig(testSSID, "", NONE, true)},
 		{name: "escaped characters", config: NewConfig(`a;b,c`, `x\y:z"`, WPA2, false)},
+		{name: "WPA3 emoji", config: &Config{SSID: "🗿", Key: "pw", Encryption: WPA3}},
 		{name: "WPA3 with percent-encoding", config: &Config{
 			SSID: "Café;Net", Key: "p%ss;wörd", Encryption: WPA3, WPA3Only: true, PasswordID: "guest",
 		}},
@@ -194,7 +195,17 @@ func Test_buildWPA3Schema(t *testing.T) {
 		{
 			name:   "percent-encoding",
 			config: &Config{SSID: `a;b%c`, Key: "x\\,\":y\u00e9\t", Encryption: WPA3},
-			want:   `WIFI:T:WPA;S:a%3Bb%25c;P:x\,":y%C3%A9%09;;`,
+			want:   `WIFI:T:WPA;S:a%3Bb%25c;P:x\,":yé%09;;`,
+		},
+		{
+			name:   "emoji SSID stays raw UTF-8",
+			config: &Config{SSID: "🗿", Key: "pw", Encryption: WPA3, WPA3Only: true},
+			want:   `WIFI:T:WPA;R:1;S:🗿;P:pw;;`,
+		},
+		{
+			name:   "invalid UTF-8 and control characters",
+			config: &Config{SSID: "a\xffb", Key: "x\u0085\x7f", Encryption: WPA3},
+			want:   `WIFI:T:WPA;S:a%FFb;P:x%C2%85%7F;;`,
 		},
 	}
 	for _, tt := range tests {
