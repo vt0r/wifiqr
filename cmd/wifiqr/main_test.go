@@ -41,7 +41,7 @@ func Test_generateCode(t *testing.T) {
 				encoding: wifiqr.WPA2,
 				hidden:   false,
 			},
-			want:    "WIFI:S:testssid;T:WPA2;P:testkeytestkey;H:false;",
+			want:    "WIFI:S:testssid;T:WPA;P:testkeytestkey;H:false;;",
 			wantErr: false,
 		},
 		{

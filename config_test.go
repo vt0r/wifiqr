@@ -137,7 +137,7 @@ func TestEncryptionProtocol_Code(t *testing.T) {
 		{
 			name: wpa2Str,
 			ep:   WPA2,
-			want: "WPA2",
+			want: wpaStr,
 		},
 		{
 			name: wepStr,

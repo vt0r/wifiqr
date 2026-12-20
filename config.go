@@ -25,7 +25,8 @@ const (
 	wepStr  = "WEP"
 	noneStr = "NONE"
 
-	wpa2Code = wpa2Str
+	// The ZXing format uses "WPA" for WPA and WPA2 networks.
+	wpa2Code = wpaStr
 	wpaCode  = wpaStr
 	wepCode  = wepStr
 	noneCode = "nopass"

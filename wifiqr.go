@@ -35,7 +35,7 @@ func escapeString(s string) string {
 	return s
 }
 
-// WIFI:S:My_SSID;T:WPA;P:key goes here;H:false;
+// WIFI:S:My_SSID;T:WPA;P:key goes here;H:false;;
 // ^    ^         ^     ^               ^
 // |    |         |     |               +-- hidden SSID (true/false)
 // |    |         |     +-- WPA key
@@ -55,7 +55,7 @@ func buildSchema(config *Config) string {
 		escapeString(config.Key) +
 		";H:" +
 		strconv.FormatBool(config.Hidden) +
-		";"
+		";;"
 }
 
 // percentEncode encodes a value for the WIFI URI defined in section 8.1 of the

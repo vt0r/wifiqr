@@ -93,7 +93,7 @@ func Test_buildSchema(t *testing.T) {
 					Encryption: NONE,
 				},
 			},
-			want: `WIFI:S:ssid1;T:nopass;P:;H:false;`,
+			want: `WIFI:S:ssid1;T:nopass;P:;H:false;;`,
 		},
 		{
 			name: "WEP encryption protocol",
@@ -104,7 +104,7 @@ func Test_buildSchema(t *testing.T) {
 					Encryption: WEP,
 				},
 			},
-			want: `WIFI:S:ssid1;T:WEP;P:key1;H:false;`,
+			want: `WIFI:S:ssid1;T:WEP;P:key1;H:false;;`,
 		},
 		{
 			name: "WPA encryption protocol",
@@ -115,7 +115,7 @@ func Test_buildSchema(t *testing.T) {
 					Encryption: WPA,
 				},
 			},
-			want: `WIFI:S:ssid1;T:WPA;P:key1;H:false;`,
+			want: `WIFI:S:ssid1;T:WPA;P:key1;H:false;;`,
 		},
 		{
 			name: "WPA2 encryption protocol",
@@ -126,7 +126,7 @@ func Test_buildSchema(t *testing.T) {
 					Encryption: WPA2,
 				},
 			},
-			want: `WIFI:S:ssid1;T:WPA2;P:key1;H:false;`,
+			want: `WIFI:S:ssid1;T:WPA;P:key1;H:false;;`,
 		},
 		{
 			name: "WPA2 encryption protocol, hidden",
@@ -138,7 +138,7 @@ func Test_buildSchema(t *testing.T) {
 					Hidden:     true,
 				},
 			},
-			want: `WIFI:S:ssid1;T:WPA2;P:key1;H:true;`,
+			want: `WIFI:S:ssid1;T:WPA;P:key1;H:true;;`,
 		},
 		{
 			name: "escaped characters, WPA2 encryption protocol",
@@ -150,7 +150,7 @@ func Test_buildSchema(t *testing.T) {
 					Hidden:     false,
 				},
 			},
-			want: `WIFI:S:abc\\\;\,\"\:xyz;T:WPA2;P:xyz\\\;\,\"\:abc;H:false;`,
+			want: `WIFI:S:abc\\\;\,\"\:xyz;T:WPA;P:xyz\\\;\,\"\:abc;H:false;;`,
 		},
 	}
 	for _, tt := range tests {
